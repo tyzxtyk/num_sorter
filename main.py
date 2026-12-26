@@ -1,28 +1,55 @@
 import sys
 from sorter import ALGORITHMS
+from storage import read_numbers_from_file, write_result
 
 def main():
     args = sys.argv[1:]
-    
+
     if args and args[0] == "--list":
         for name in ALGORITHMS:
             print(name)
         sys.exit(0)
-    
+
     algo = "builtin"
-    if args and args[0] == "--algo":
-        if len(args) < 3:
-            print("Usage: python main.py [--algo NAME] num1 num2 ...")
-            sys.exit(1)
-        algo = args[1]
-        args = args[2:]
+    file_path = None
+    output_path = None
+
+    i = 0
+    while i < len(args):
+        if args[i] == "--algo":
+            algo = args[i + 1]
+            i += 2
+        elif args[i] == "--file":
+            file_path = args[i + 1]
+            i += 2
+        elif args[i] == "--output":
+            output_path = args[i + 1]
+            i += 2
+        else:
+            break
+
     if algo not in ALGORITHMS:
         print(f"Unknown algorithm: {algo}")
         print(f"Available: {', '.join(ALGORITHMS)}")
         sys.exit(1)
-    numbers = [int(a) for a in args]
+
+    if file_path:
+        try:
+            numbers = read_numbers_from_file(file_path)
+        except (FileNotFoundError, ValueError) as e:
+            print(f"Error: {e}")
+            sys.exit(1)
+    else:
+        numbers = [int(a) for a in args[i:]]
+
     result = ALGORITHMS[algo](numbers)
-    print(" ".join(str(n) for n in result))
+    output = " ".join(str(n) for n in result)
+
+    if output_path:
+        write_result(output_path, result)
+        print(f"Result written to {output_path}")
+    else:
+        print(output)
 
 if __name__ == "__main__":
     main()
