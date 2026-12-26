@@ -3,6 +3,12 @@ from sorter import ALGORITHMS
 
 def main():
     args = sys.argv[1:]
+    
+    if args and args[0] == "--list":
+        for name in ALGORITHMS:
+            print(name)
+        sys.exit(0)
+    
     algo = "builtin"
     if args and args[0] == "--algo":
         if len(args) < 3:
