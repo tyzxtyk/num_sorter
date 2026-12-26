@@ -17,3 +17,10 @@ Available algorithms: builtin, bubble, insertion, selection, merge, quick
 ## List algorithms
 
     python main.py --list
+
+## Run tests
+
+    python -m venv .venv
+    .venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+    pytest
