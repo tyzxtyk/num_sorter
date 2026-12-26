@@ -1,0 +1,36 @@
+from flask import Flask, render_template, request
+from sorter import ALGORITHMS
+
+app = Flask(__name__)
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    result = None
+    error = None
+    numbers_text = ""
+    algo = "builtin"
+
+    if request.method == "POST":
+        numbers_text = request.form.get("numbers", "")
+        algo = request.form.get("algo", "builtin")
+        try:
+            numbers = [int(t) for t in numbers_text.replace(",", " ").split()]
+            if algo not in ALGORITHMS:
+                error = f"Unknown algorithm: {algo}"
+            else:
+                sorted_nums = ALGORITHMS[algo](numbers)
+                result = " ".join(str(n) for n in sorted_nums)
+        except ValueError:
+            error = "Please enter numbers separated by spaces or commas"
+
+    return render_template(
+        "index.html",
+        algorithms=list(ALGORITHMS.keys()),
+        selected_algo=algo,
+        numbers_text=numbers_text,
+        result=result,
+        error=error,
+    )
+
+if __name__ == "__main__":
+    app.run(debug=True)
