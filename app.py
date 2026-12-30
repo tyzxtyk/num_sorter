@@ -1,7 +1,9 @@
 from flask import Flask, render_template, request
 from sorter import ALGORITHMS
+from db import init_db, save_run, get_runs
 
 app = Flask(__name__)
+init_db()
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -18,8 +20,9 @@ def index():
             if algo not in ALGORITHMS:
                 error = f"Unknown algorithm: {algo}"
             else:
-                sorted_nums = ALGORITHMS[algo](numbers)
+                sorted_nums = ALGORITHMS[algo](numbers)      
                 result = " ".join(str(n) for n in sorted_nums)
+                save_run(algo, numbers, sorted_nums)
         except ValueError:
             error = "Please enter numbers separated by spaces or commas"
 
@@ -30,6 +33,7 @@ def index():
         numbers_text=numbers_text,
         result=result,
         error=error,
+        history=get_runs(limit=5),
     )
 
 if __name__ == "__main__":

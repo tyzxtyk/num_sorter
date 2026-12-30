@@ -1,6 +1,7 @@
 import sys
 from sorter import ALGORITHMS
 from storage import read_numbers_from_file, write_result
+from db import init_db, save_run, get_runs
 
 def main():
     args = sys.argv[1:]
@@ -13,6 +14,12 @@ def main():
     algo = "builtin"
     file_path = None
     output_path = None
+
+    if args and args[0] == "--history":
+        init_db()
+        for row in get_runs():
+            print(f"{row['created_at']}  {row['algorithm']:10}  {row['input']} -> {row['output']}")
+        sys.exit(0)
 
     i = 0
     while i < len(args):
@@ -43,6 +50,8 @@ def main():
         numbers = [int(a) for a in args[i:]]
 
     result = ALGORITHMS[algo](numbers)
+    init_db()
+    save_run(algo, numbers, result)
     output = " ".join(str(n) for n in result)
 
     if output_path:

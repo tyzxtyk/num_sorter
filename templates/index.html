@@ -30,5 +30,20 @@
         <h2>Result</h2>
         <p>{{ result }}</p>
     {% endif %}
+
+    {% if history %}
+        <h2>Recent runs</h2>
+        <table border="1" cellpadding="4">
+            <tr><th>When</th><th>Algorithm</th><th>Input</th><th>Output</th></tr>
+            {% for row in history %}
+            <tr>
+                <td>{{ row.created_at }}</td>
+                <td>{{ row.algorithm }}</td>
+                <td>{{ row.input }}</td>
+                <td>{{ row.output }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
 </body>
 </html>
