@@ -1,10 +1,24 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify
 from sorter import ALGORITHMS
 from db import init_db, save_run, get_runs
 
 app = Flask(__name__)
 init_db()
 
+@app.route("/api/sort", methods=["POST"])
+def api_sort():
+    data = request.get_json()
+    try:
+        numbers = [int(t) for t in data["numbers"].replace(",", " ").split()]
+        algo = data["algo"]
+        if algo not in ALGORITHMS:
+            return jsonify({"error": f"Unknown algorithm: {algo}"}), 400
+        result = ALGORITHMS[algo](numbers)
+        save_run(algo, numbers, result)
+        return jsonify({"result": result})
+    except (ValueError, KeyError):
+        return jsonify({"error": "Please enter numbers separated by spaces or commas"}), 400
+    
 @app.route("/", methods=["GET", "POST"])
 def index():
     result = None

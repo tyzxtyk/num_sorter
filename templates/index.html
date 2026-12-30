@@ -2,19 +2,20 @@
 <html>
 <head>
     <title>Number Sorter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <h1>Number Sorter</h1>
 
-    <form method="post">
+    <form>
         <label>Numbers (space or comma separated):<br>
-            <input type="text" name="numbers" value="{{ numbers_text }}" size="40">
+            <input type="text" name="numbers" size="40">
         </label>
         <br><br>
         <label>Algorithm:
             <select name="algo">
                 {% for a in algorithms %}
-                <option value="{{ a }}" {% if a == selected_algo %}selected{% endif %}>{{ a }}</option>
+                <option value="{{ a }}">{{ a }}</option>
                 {% endfor %}
             </select>
         </label>
@@ -22,28 +23,24 @@
         <button type="submit">Sort</button>
     </form>
 
-    {% if error %}
-        <p style="color:red">{{ error }}</p>
-    {% endif %}
-
-    {% if result %}
-        <h2>Result</h2>
-        <p>{{ result }}</p>
-    {% endif %}
+    <p id="error" class="error"></p>
+    <p id="result"></p>
 
     {% if history %}
-        <h2>Recent runs</h2>
-        <table border="1" cellpadding="4">
-            <tr><th>When</th><th>Algorithm</th><th>Input</th><th>Output</th></tr>
-            {% for row in history %}
-            <tr>
-                <td>{{ row.created_at }}</td>
-                <td>{{ row.algorithm }}</td>
-                <td>{{ row.input }}</td>
-                <td>{{ row.output }}</td>
-            </tr>
-            {% endfor %}
-        </table>
+    <h2>Recent runs</h2>
+    <table>
+        <tr><th>When</th><th>Algorithm</th><th>Input</th><th>Output</th></tr>
+        {% for row in history %}
+        <tr>
+            <td>{{ row.created_at }}</td>
+            <td>{{ row.algorithm }}</td>
+            <td>{{ row.input }}</td>
+            <td>{{ row.output }}</td>
+        </tr>
+        {% endfor %}
+    </table>
     {% endif %}
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
